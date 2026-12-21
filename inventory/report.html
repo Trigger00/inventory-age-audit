@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Inventory Age Audit | Luis Bernabel Lozano</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#142d3f;--teal:#00665b;--muted:#48606e;--line:#ccd6da;--pale:#e8f4f0;--slate:#b1c1cb}
+body{margin:0;background:#f5f7f7;color:var(--ink);font:16px/1.48 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1060px;margin:auto;padding:29px 34px 38px}
+header,footer,.spread,.rangebox,.legend,.controls,.row{display:flex;align-items:center;justify-content:space-between;gap:15px}
+header,footer{border-bottom:1px solid var(--ink);padding:0 0 13px}
+header span,.kicker,.legend b{font-size:12px;letter-spacing:.105em;font-weight:750;text-transform:uppercase;color:var(--teal)}
+header strong{font-size:14px;font-weight:600}
+h1,h2,h3,p{margin:0} h1{font:700 clamp(31px,4.35vw,52px)/1.05 Georgia,serif;letter-spacing:-.035em;margin:20px 0 12px}
+h2{font-size:22px;line-height:1.22;letter-spacing:-.035em} h3{font-size:16px;line-height:1.4}
+.desc{font-size:16px;color:var(--muted);max-width:850px}
+.journey{display:grid;grid-template-columns:repeat(3,1fr);margin:25px 0 28px;list-style:none;padding:0}
+.journey li{position:relative;padding:12px 0 0 19px;border-top:2px solid var(--teal)}
+.journey li:last-child{border-top:2px dashed #9faeb3}
+.journey li:before{content:"";border:3px solid var(--teal);background:white;position:absolute;top:-8px;left:0;width:8px;height:8px;border-radius:50%}
+.journey li:last-child:before{background:var(--teal)}
+.journey b{font-size:16px;display:block}
+.journey small{font-size:14px;color:var(--muted)}
+.workbench{background:white;border:1px solid #d5dfe2;box-shadow:0 3px 14px #153e5210;padding:24px 27px;border-radius:9px}
+select,button{font:inherit;font-size:14px;font-weight:600;cursor:pointer;background:#fff;color:var(--ink);border:1px solid #a8b8c0;border-radius:6px;padding:8px 11px}
+select{min-height:38px;max-width:100%}
+button[aria-pressed="true"],button:hover{background:var(--ink);color:white;border-color:var(--ink)}
+:focus-visible{outline:3px solid #008c87;outline-offset:3px}
+.caption{font-size:14px;color:var(--muted);margin:4px 0 0}
+.controls{margin:18px 0 23px}
+.rangebox{flex:1;min-width:0}
+input[type=range]{accent-color:var(--teal);flex:1;width:100%;cursor:pointer;height:23px}
+output{font-size:17px;min-width:83px;font-weight:750;color:var(--teal)}
+.presets{display:flex;gap:5px;flex-shrink:0}
+.compare{display:grid;grid-template-columns:1.8fr 1fr;align-items:center;gap:30px}
+.row{font-size:15px;line-height:1.35;margin-bottom:6px}
+.row b{white-space:nowrap}
+.rail{height:17px;background:#e8edef;border-radius:2px;overflow:hidden}
+.rail i{background:var(--teal);display:block;height:100%}
+#localBar{background:repeating-linear-gradient(120deg,#4e6576,#4e6576 5px,#667d8c 5px,#667d8c 8px)}
+.gap{height:17px}
+.legend{font-size:12px;color:var(--muted);margin-top:6px}
+.result{background:var(--pale);color:#00574e;border-left:3px solid var(--teal);padding:16px 20px}
+.result strong{display:block;font-size:clamp(31px,4.2vw,45px);line-height:1.14;letter-spacing:-.04em}
+.result p{font-size:14px;line-height:1.4;margin-top:4px}
+#change{margin:19px 0 0;padding:14px 0 0;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+section.evidence{padding:28px 0 6px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin:18px 0}
+.steps div{border-top:2px solid var(--ink);padding-top:10px}
+.steps p,details p{font-size:14px;color:var(--muted);margin-top:5px}
+details{margin:0 0 18px}
+summary{font-size:15px;font-weight:700;color:var(--teal);cursor:pointer;padding:7px 0}
+footer{border-top:1px solid var(--line);border-bottom:0;padding:13px 0 0;font-size:13px;color:var(--muted)}
+a{color:var(--teal);text-underline-offset:2px} .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:720px){
+ main{padding:21px 17px} header{gap:8px}header span{font-size:10px} header strong{font-size:12px}
+ .journey{grid-template-columns:1fr;margin:20px 0 22px 6px}
+ .journey li,.journey li:last-child{border-top:none;border-left:2px solid var(--teal);padding:0 0 12px 19px}
+ .journey li:last-child{border-color:transparent;padding-bottom:0}
+ .journey li:before{top:4px;left:-8px}.journey b{font-size:15px}
+ .journey small{font-size:13px}.workbench{padding:18px 15px}.spread,.controls,footer{align-items:stretch;flex-direction:column}
+ .compare,.steps{grid-template-columns:1fr;gap:14px}.presets button{flex:1}
+ .controls{gap:8px;margin:15px 0 20px}.result{padding:12px 17px}.row{font-size:14px;gap:7px}
+ footer{gap:5px}.steps div{padding-top:8px}select{width:100%}
+}
+@media print{body{background:white}main{max-width:100%;padding:0} .controls,.sr,button,details{display:none} *{print-color-adjust:exact} .workbench{box-shadow:none}h1{font-size:35px} .journey{grid-template-columns:repeat(3,1fr)}.steps{grid-template-columns:repeat(3,1fr)}.compare{grid-template-columns:1.8fr 1fr}}
+</style>
+</head>
+<body><main>
+<header><span>Inventory Age Audit / Simulation</span><strong>Luis Bernabel Lozano</strong></header>
+<h1>One day in the store. <span id="ageTitle">111 days in stock.</span></h1>
+<p class="desc" id="intro">Follow a parcel through two transfers. A count can balance perfectly and still give a misleading picture of inventory age.</p>
+<ol class="journey" aria-label="Route of the example parcel" id="journey"></ol>
+<section class="workbench" aria-labelledby="case">
+<div class="spread"><div><h2 id="case">Which stock qualifies for review?</h2>
+<p class="caption" id="scope">Store inventory at the June 30 close</p></div>
+<label><span class="sr">Data available at close</span><select id="view">
+<option value="after" selected>After 25 late receipts</option>
+<option value="before">Before late receipts</option></select></label></div>
+<div class="controls">
+<label class="rangebox" for="age"><span class="sr">Minimum inventory age in days</span><output for="age" id="limit">60 days</output>
+<input type="range" id="age" min="1" max="120" value="60"></label>
+<div class="presets" aria-label="Common age thresholds"><button data-days="30">30 days</button><button data-days="60">60 days</button><button data-days="90">90 days</button></div>
+</div>
+<div class="compare">
+<div>
+<div class="row"><span>Since first warehouse receipt</span><b id="originNumber"></b></div>
+<div class="rail"><i id="originBar"></i></div>
+<div class="gap"></div>
+<div class="row"><span>Since arrival at this store</span><b id="localNumber"></b></div>
+<div class="rail"><i id="localBar"></i></div>
+<div class="legend"><span>0 units</span><span id="maxLabel"></span></div>
+</div>
+<div class="result" aria-live="polite"><strong id="gap"></strong><p id="interpret"></p></div>
+</div>
+<p id="change"></p>
+</section>
+<section class="evidence">
+<h2>Can the correction be trusted?</h2>
+<div class="steps">
+<div><h3 id="events"></h3><p id="introChecks"></p></div>
+<div><h3 id="replay"></h3><p id="replayChecks"></p></div>
+<div><h3 id="errors"></h3><p id="countChecks"></p></div>
+</div>
+<details><summary>How the audit works and where its limits are</summary>
+<p>The dataset covers 160 days, two distribution centers and twelve stores. A store sells the units it received first. Each transfer carries the full path back to the original warehouse receipt. Both age rules evaluate the same unsold units on the same day. Warehouse balances are excluded from the chart.</p>
+<p>The generator intentionally delivers more inventory than the stores sell. The gap describes this synthetic scenario. Real stores may rotate stock differently. Transfers take effect immediately and the study excludes returns, spoilage and goods in transit.</p>
+<p>SQLite commits the new events, affected products and quantity checks in one transaction. A separate test tracks individual units to check the FIFO assignments. You can reproduce the analysis with Python and SQLite using the source package.</p>
+</details>
+</section>
+<noscript>Enable local JavaScript to explore the included data.</noscript>
+<footer><span>Synthetic inventory data for 2025. Independent project with AI assistance.</span>
+<span><a href="https://github.com/Trigger00">GitHub profile</a>&emsp;<a href="https://www.linkedin.com/in/luis-b-aba38357/">LinkedIn</a></span></footer>
+</main>
+<script type="application/json" id="results">@@REPORT@@</script>
+<script>
+"use strict";
+const get=id=>document.getElementById(id);
+const d=JSON.parse(get("results").textContent);
+const n=value=>value.toLocaleString("en-US");
+const aged=(a,k)=>a.slice(k).reduce((sum,v)=>sum+v,0);
+const show=(id,text)=>{get(id).textContent=text};
+const formatDay=iso=>new Date(iso+"T12:00:00Z").toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"});
+const days=x=>x+" day"+(x===1?"":"s");
+const buttons=Array.from(document.querySelectorAll("[data-days]"));
+function trace(s){
+ const e=s.example, points=e.route;
+ show("ageTitle",days(points[0].age)+" in stock.");
+ show("intro","Follow "+e.units+" units of "+e.item+" through two transfers. The count balances at every stop. The age you report depends on which receipt you use.");
+ get("journey").replaceChildren();
+ for(const [i,r] of points.entries()){
+  const li=document.createElement("li"), title=document.createElement("b"), sub=document.createElement("small");
+  title.textContent=formatDay(r.day)+"  /  "+r.site;
+  sub.textContent=i===0?"First warehouse receipt":i===1?"First transfer after "+days(points[0].age-r.age):"Final transfer, "+days(r.age)+" before close";
+  li.append(title,sub);get("journey").append(li);
+ }
+}
+function update(){
+ const k=+get("age").value,s=d[get("view").value],total=s.shop_units;
+ const first=aged(s.receipt,k),local=aged(s.arrival,k),gap=first-local;
+ const diff=aged(d.after.receipt,k)-aged(d.before.receipt,k);
+ show("limit",days(k));
+ get("age").setAttribute("aria-valuetext",days(k));
+ for(const b of buttons)b.setAttribute("aria-pressed",String(+b.dataset.days===k));
+ show("scope","At least "+days(k)+" old on June 30, 2025. Store inventory only.");
+ show("originNumber",n(first));show("localNumber",n(local));
+ get("originBar").style.width=(first/total*100)+"%";
+ get("localBar").style.width=(local/total*100)+"%";
+ show("maxLabel",n(total)+" units in stores");
+ show("gap",n(gap));
+ show("interpret",gap?"units missed by using store arrival dates. That’s "+(gap*100/first).toFixed(1)+"% of the units eligible by first receipt.":"units missed. Both dates identify the same number of eligible units.");
+ show("change",diff===0?"Adding the 25 late warehouse receipts leaves the eligible count unchanged at this threshold. Try 60 days to see the correction.":"Adding the 25 late warehouse receipts "+(diff>0?"increases":"decreases")+" the count based on first receipt by "+n(Math.abs(diff))+" units. The total number of units in stores stays the same.");
+ trace(s);
+}
+show("events",n(d.movements)+" unique movements");
+show("introChecks","The ledger ignored "+n(d.first.duplicates)+" duplicate events in the first delivery. Sending the late batch again added "+d.retry.inserted+" events.");
+show("replay",d.correction.rebuilt+" of "+d.products+" products recalculated");
+show("replayChecks","Replaying only affected products matched the full rebuild across "+n(d.open_parcels)+" remaining parcels and "+n(d.sale_allocations)+" sale allocations.");
+show("errors",n(Object.values(d.checks).reduce((t,x)=>t+x.mismatches,0))+" quantity mismatches");
+show("countChecks","SQL reconciled "+n(d.checks.location.keys)+" product and location pairs, "+n(d.checks.receipt.keys)+" first receipts and "+n(d.checks.sale.keys)+" sales.");
+get("view").addEventListener("change",update);
+get("age").addEventListener("input",update);
+for (const b of buttons)b.addEventListener("click",()=>{get("age").value=b.dataset.days;update()});
+update();
+</script>
+</body></html>
