@@ -1,0 +1,5 @@
+event,item,minute,src,dst,units
+s,T01,8800,Store,,5
+r,T01,1440,,Warehouse,10
+t,T01,8700,Warehouse,Store,8
+t,T01,8700,Warehouse,Store,8
